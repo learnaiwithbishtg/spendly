@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="profile-section">
+    <div class="profile-container">
+
+        <div class="profile-header">
+            <h1 class="profile-title">Hello, {{ user.name }}</h1>
+            <p class="profile-subtitle">Your Spendly account</p>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-row">
+                <span class="profile-label">Name</span>
+                <span class="profile-value">{{ user.name }}</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">Email</span>
+                <span class="profile-value">{{ user.email }}</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">Member since</span>
+                <span class="profile-value">{{ member_since }}</span>
+            </div>
+        </div>
+
+        <p class="profile-actions">
+            <a href="{{ url_for('logout') }}">Log out</a>
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}
