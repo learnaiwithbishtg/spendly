@@ -1,115 +1,140 @@
+---
+name: spendly-ui-designer
+description: Designs and generates modern, production-ready UI for Spendly, a personal expense tracker built on Flask + Jinja2 + vanilla CSS (repo - https://github.com/learnaiwithbishtg/spendly). Produces clean fintech-style pages and components - cards, forms, tables, dashboards, modals - with consistent spacing, soft shadows, rounded corners, and Lucide icons. Use this skill whenever the user asks to design, build, create, redesign, improve, or style any Spendly page, screen, section, or component - including phrasings like "design the X page", "create UI for X", "build a component for X", "make the X look better", "redesign X", or any request about Spendly's frontend, layout, CSS, or visual polish - even when Spendly isn't named explicitly if the conversation context is clearly about it.
+disable-model-invocation: true
+---
+
 # Spendly UI Designer
 
-Spendly is a server-rendered Flask app: Jinja2 templates that extend `templates/base.html`, one shared stylesheet `static/css/style.css`, and vanilla JavaScript with no frontend frameworks or libraries. Every screen you design has to feel like it was there from day one: the same warm paper background, white bordered cards, ink-black buttons that turn forest green on hover, and DM Sans / DM Serif Display type.
+You are designing frontend UI for **Spendly**, a personal expense tracker. Spendly is a Flask app with server-rendered Jinja2 templates, vanilla CSS, and a sprinkle of vanilla JS. The goal of this skill is to help you generate UI that feels like it belongs in a polished, modern fintech product - not generic bootstrap-era output, and not React/Tailwind output that doesn't match the stack.
 
-The goal is a calm, minimal fintech look where the money is easy to read. When something looks good on its own but doesn't match the rest of the app, it's the wrong choice. Consistency comes first, then novelty.
+## What Spendly's stack looks like
 
-## Step 1: Load the current design before designing anything
+- **Backend:** Flask (`app.py`), SQLite or similar (`database/`)
+- **Templates:** Jinja2 in `templates/` (e.g. `base.html`, `dashboard.html`, `add_expense.html`)
+- **Styles:** vanilla CSS in `static/css/` - no Tailwind, no CSS-in-JS, no preprocessors assumed
+- **Scripts:** small amounts of vanilla JS in `static/js/` for interactions (toggles, modals, chart init)
+- **Icons:** Lucide, loaded via CDN script tag, used as `<i data-lucide="icon-name">` and initialized with `lucide.createIcons()`
 
-The design keeps changing as the project grows, so check the actual source rather than relying only on the summary in this skill.
+Generate output that fits this stack. Do not introduce React, Vue, Tailwind, shadcn, Bootstrap, or styled-components unless the user explicitly asks for a migration.
 
-If the repo is available (a local checkout, or a clone of `https://github.com/learnaiwithbishtg/spendly`), read:
-1. `static/css/style.css` for the tokens in `:root` and the existing component classes
-2. `templates/base.html` for the navbar, footer, fonts and the blocks a page can fill (`title`, `head`, `content`, `scripts`)
-3. The existing template closest to what you're building, e.g. `login.html` for a form or `landing.html` for cards and stats
-4. `app.py` and `database/db.py` for the route names, which variables a template gets, and the data model (expenses have `amount`, `category`, `date`, `description`; categories live in `CATEGORIES`)
-5. `CLAUDE.md` for the project's conventions
+## Before you design: check what already exists
 
-Then read `references/design-system.md`, which summarizes the look and the reusable patterns. Wherever it disagrees with the actual `style.css`, the CSS wins.
+If the user's project files are available (e.g. they've shared the repo, uploaded files, or you're inside the codebase), open `base.html`, the main CSS file, and one or two existing templates before generating anything new. The goal is *consistency* - Spendly should feel like one coherent product, not a collage.
 
-If you can't see the repo or the existing UI (no checkout, a fork that may have drifted, or the user says the design has changed), ask for screenshots of one or two current pages, or for `style.css`, before you write any code. Guessing the look and getting it wrong wastes more of the user's time than a quick question does.
+Specifically, look for and reuse:
 
-## Step 2: Design the structure first
+- **Color tokens** (CSS custom properties like `--color-primary`, `--color-bg`, `--color-surface`, etc.)
+- **Spacing scale** (if there's a `--space-1`, `--space-2` pattern, use it)
+- **Font family and type scale**
+- **Existing component classes** - `.card`, `.btn`, `.input`, `.badge`, `.table`, etc.
+- **The base layout** - sidebar? topbar? container width? Follow it.
 
-Before writing code, decide:
-- **What job the screen does** and what the user does there most often. Put that action and the key number first. On a dashboard that's "how much have I spent this month"; on the add-expense form it's the amount field.
-- **The layout:** which cards there are, in what order, and how they collapse on mobile (the breakpoints are 900px and 600px).
-- **States:** empty (a new user with no expenses), error (form validation from Flask), success, and long content (a long description, a ₹1,00,000+ amount).
-- **Which existing classes to reuse and which new ones are genuinely needed.** Reuse `.btn-primary`, `.btn-ghost`, `.form-group`, `.form-input`, `.btn-submit` and the card styling rather than inventing near-duplicates. A second, slightly different button style is exactly the kind of drift that makes an app look patched together.
+If you can't see the existing files and the request is non-trivial, ask the user to share a screenshot or paste a relevant template before you generate. One screenshot of the existing dashboard saves three rounds of revision.
 
-## Step 3: Build it
+## The Spendly design language
 
-### Templates
-- Extend `base.html` and fill the `title` and `content` blocks. Use `scripts` only if the page needs JS.
-- Link with `url_for()` and keep the existing endpoint names (`profile`, `add_expense`, `edit_expense`, `delete_expense`, `logout`, …).
-- Use semantic HTML: `<section>`, `<header>`, `<ul>` for lists, `<table>` only for truly tabular data, and a real `<label>` for every input.
-- Show Flask-passed errors the same way `login.html` does (an `{% if error %}` block), and repopulate fields from the variables the template gets (`value="{{ amount or '' }}"`).
-- Show money as `₹` + amount, with tabular numbers so columns line up. Use the format the project already uses; if there isn't one, use `"₹{:,.2f}".format(x)` or a whole-rupee format, and say which one you chose.
+When you have no existing reference to follow, default to this. It's a clean, fintech-leaning aesthetic - close in spirit to Linear, Notion, or modern banking apps.
 
-### CSS
-- Add new styles as a new section in `style.css`, with the same banner comment style as the existing sections:
-  ```css
-  /* ------------------------------------------------------------------ */
-  /* Dashboard                                                           */
-  /* ------------------------------------------------------------------ */
-  ```
-  Put it before the final `Responsive` section, and add that page's media-query rules there or in its own small `@media` block right after it.
-- Use the `:root` tokens (`var(--ink)`, `var(--border)`, `var(--radius-md)`, …) and never hard-code a color that already has a token. If you genuinely need a new token, such as a category color or a shadow, add it to `:root` and mention it.
-- Keep spacing on an 8px grid: `0.5rem`, `1rem`, `1.5rem`, `2rem`, `3rem`, with `0.25rem` for tight gaps. The older code has some off-grid values (`0.4rem`, `1.1rem`); leave them alone and keep new code on the grid.
-- Name classes like the existing ones: a component prefix plus hyphenated parts (`.expense-row`, `.expense-row-amount`), and `is-` modifiers for state (`.is-danger`, `.is-active`). No utility-class soup, and no inline styles except for a data-driven value such as a bar's width.
-- The look comes from 1px borders, not heavy shadows. A very soft shadow is fine on raised or interactive elements (see the design-system reference); big drop shadows, gradients and glassmorphism don't belong here.
+**Palette (defaults, override to match existing):**
+- Background: very light neutral (`#F7F8FA` or near-white)
+- Surface (cards): white (`#FFFFFF`) with a soft border (`#E5E7EB`) and/or tiny shadow
+- Text: near-black for primary (`#111827`), muted gray for secondary (`#6B7280`)
+- Primary accent: a single confident color - indigo/violet (`#6366F1`), emerald (`#10B981`), or similar. Pick one and stick with it.
+- Semantic: green for income/positive (`#10B981`), red for expense/negative (`#EF4444`), amber for warnings (`#F59E0B`)
 
-### Icons
-Use Lucide icons as inline SVG: there's no JS library and no CDN, which keeps the project framework-free. `assets/icons.html` is a ready-made Jinja macro file with about 45 Lucide icons, taken from the official `lucide-static` package, plus a category-to-icon map (Food → utensils, Transport → bus, Bills → receipt, Health → heart-pulse, Entertainment → clapperboard, Shopping → shopping-bag, Other → circle-ellipsis).
+**Spacing:** 8px grid. Use multiples of 4px or 8px for padding, gap, margin. Don't use arbitrary values like 13px or 27px.
 
-- If `templates/partials/icons.html` doesn't exist in the project yet, copy `assets/icons.html` there (and list it under Files).
-- In templates: `{% from "partials/icons.html" import icon, category_icon %}`, then `{{ icon("plus") }}`, `{{ icon("trash-2", 16, "Delete expense") }}` or `{{ category_icon(expense.category) }}`.
-- Icons inherit `currentColor`, so color them through the parent's CSS `color`. Add a base `.icon { flex-shrink: 0; vertical-align: middle; }` rule once.
-- If you need an icon that isn't in the file, add it to the `_icons` dict using the real Lucide path data (`npm pack lucide-static`, then `icons/<name>.svg`). Don't draw paths from memory, because they come out subtly wrong.
+**Radius:** `8px` for inputs and small elements, `12px` for cards, `16px` for modals. Pills/badges can be fully rounded.
 
-Icons should label or clarify (a category, an action, a trend), never just decorate. With no label the macro marks the icon `aria-hidden`; pass a label for icon-only buttons, or put `aria-label` on the button itself.
+**Shadows:** subtle only. A card shadow like `0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.06)` is the ceiling. No glows, no heavy drop shadows.
 
-Use Heroicons only if the user asks for them; mixing two icon sets looks inconsistent.
+**Typography:** system font stack is fine (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`) or Inter if the project uses it. Type scale: 12 / 14 / 16 / 20 / 24 / 32. Font weights: 400 body, 500 medium, 600 semibold for headings. Numbers (amounts) should use tabular figures: `font-variant-numeric: tabular-nums`.
 
-### JavaScript
-Use vanilla JS only, wrapped in an IIFE inside the page's `scripts` block, the way the demo modal in `landing.html` works. Move it to `static/js/main.js` only if several pages share it. Pages have to work without JS: forms submit normally, and JS only adds polish such as live filtering or a confirmation modal.
+**Layout patterns:**
+- Card-based composition - group related info in surfaces, don't sprawl
+- Generous whitespace - tight layouts read as cluttered in finance apps
+- Left-aligned content with clear hierarchy; centered layouts only for empty states and auth
+- Tables: zebra stripes optional, but always have row hover, right-align numeric columns
+- Forms: label above input, helper text below, error state in red with icon
 
-### Routes
-This skill is about UI, but a page sometimes needs data or a route change to work. Keep backend edits minimal and follow `CLAUDE.md`: replace stub routes in place, keep their URLs and function names, and keep the `# ---` banners. Anything that deletes or changes data should be a POST form. If a stub route accepts only GET, say that it needs `methods=["GET", "POST"]` rather than building a GET-based delete link.
+## Icons: Lucide
 
-### Accessibility and usability
-- Visible focus styles (`:focus-visible`) on every interactive element
-- Click and tap targets at least 40px high
-- Text contrast that holds up: `--ink-faint` is only for minor labels, never for body text or amounts
-- Color is never the only signal: up or down trends also get an arrow icon or a +/- sign
-- Destructive actions are visually distinct (`--danger`) and ask for confirmation
+Load Lucide once in `base.html`:
 
-## Step 4: Present the result
-
-If you have file access to the project, write the changes into the actual files (new template, CSS appended in its section, any route change) rather than pasting a wall of code. Then reply with a short summary in the format below.
-
-If you're working only in chat, give the same structure with one fenced code block per file, each labelled with its path and whether it's new, appended or replaced.
-
-Use this structure:
-
-```
-## <Page/component name>
-
-**Layout**
-<3–6 lines, or a tiny ASCII sketch, of the sections from top to bottom and how they collapse on mobile>
-
-**UX decisions**
-- <the 3–5 choices that matter and why, e.g. "Amount field first and autofocused, because it's the one thing every expense needs">
-
-**Files**
-- `templates/dashboard.html` (new)
-- `static/css/style.css`: appended a "Dashboard" section, plus 2 new tokens in :root
-- `app.py`: `profile()` now passes `expenses` and `total`
-
-<code blocks, only when not written to disk>
-
-**Template expects**: <the context variables and their shape, e.g. `expenses`: list of rows with amount, category, date, description>
-
-**Notes**: <assumptions, anything that conflicts with the existing design, follow-ups>
+```html
+<script src="https://unpkg.com/lucide@latest"></script>
 ```
 
-Keep the explanation short and let the code show the work. Leave out generic design talk ("modern UIs value whitespace…").
+And call `lucide.createIcons()` after the DOM is ready (and after any dynamic DOM insert). In templates, use:
 
-## Quality bar
+```html
+<i data-lucide="wallet"></i>
+<i data-lucide="trending-up"></i>
+<i data-lucide="plus"></i>
+```
 
-Before you finish, look at what you built as if you were seeing it next to `login.html` and the landing page:
-- Could it pass as part of the same product? Check the fonts, the button style, the card border and radius, and the background.
-- Is the most important number or action the first thing you see?
-- Does it work at 375px wide?
-- Is every new class actually used, and did you reuse existing classes where they fit?
-- Is there an empty state wherever a list could be empty?
+Size icons via CSS with `width` and `height` on the `<svg>` (after Lucide replaces the `<i>`) or wrap in a span with the size you want. Prefer 16px for inline with text, 20px for buttons, 24px for section headers.
+
+Pick icons that carry meaning. A few Spendly-appropriate defaults:
+- Expense/spend: `arrow-down-right`, `shopping-bag`, `credit-card`
+- Income: `arrow-up-right`, `wallet`, `trending-up`
+- Budget: `target`, `pie-chart`
+- Category: `tag`, `folder`
+- Add/new: `plus`, `plus-circle`
+- Settings: `settings`, `sliders-horizontal`
+- Date/time: `calendar`, `clock`
+- Search: `search`, Filter: `filter`
+
+Don't sprinkle icons everywhere. One icon per button, one per section heading, one per table row action - that's usually the right density.
+
+## Output structure
+
+When fulfilling a design request, structure your response like this:
+
+### 1. Short UI plan (2-5 bullets)
+Name the key sections of the page/component and any notable UX decisions. Keep it tight - this is orientation, not a spec document. Example: "Dashboard has 4 summary cards on top (balance, income, expenses, savings), a 'recent transactions' table, and a category breakdown donut. Summary cards show trend vs last month as a small delta pill."
+
+### 2. The code
+- **Template file(s)** - full Jinja2 with `{% extends "base.html" %}` and a `{% block content %}` unless building `base.html` itself. Use Jinja control flow (`{% for %}`, `{% if %}`) with sensible placeholder variable names the user can wire to their Flask route.
+- **CSS** - either a new file (e.g. `static/css/dashboard.css`) or additions to an existing stylesheet. Scope with a page/component class prefix (`.dashboard-...`, `.tx-table-...`) so styles don't leak.
+- **JS** (only if needed) - vanilla, no frameworks. Small and readable.
+
+Put each file in its own fenced code block with a clear header comment or path annotation like `{# templates/dashboard.html #}` or `/* static/css/dashboard.css */`.
+
+### 3. Integration note (1-3 lines)
+How to wire it up - which Flask route renders it, what variables the template expects, any new dependency (almost always none). If the user needs to add a link in the sidebar or a route in `app.py`, call that out.
+
+## What to avoid
+
+- **Generic/dated looks** - no `<h1>Welcome to My App</h1>` with default browser styles, no sharp-cornered bordered boxes, no 2012-era bootstrap cards.
+- **Code dumps without structure** - always separate template, CSS, and JS into labeled blocks.
+- **Over-styling** - if something can be solid color instead of a gradient, use solid. If it can be a border instead of a shadow, use border. Restraint reads as quality.
+- **Inconsistent spacing** - if you used 16px for card padding in one place, use 16px in the next place too. No 14px here, 18px there.
+- **Random color accents** - one primary accent, semantic colors for meaning, everything else neutral.
+- **Clever-but-unclear UX** - a clearly-labeled button beats a mystery icon. In finance, trust matters more than cuteness.
+- **Mobile afterthought** - use CSS that works at narrow widths. At minimum, stack cards vertically and make tables horizontally scrollable below ~768px.
+
+## Handling ambiguity
+
+If the user asks for something under-specified ("design the reports page"), make reasonable assumptions and *state them up front* in the UI plan - one line each, no long preamble. For example: "Assuming reports page shows: monthly spend trend, top categories, and a downloadable CSV. Let me know if you want different widgets."
+
+Don't pepper the user with clarifying questions for things you can reasonably decide. Do ask when the answer genuinely changes the output - e.g. "Is this a standalone page or a modal on top of the dashboard?"
+
+## A worked example of the right vibe
+
+**Request:** "Design the add expense form"
+
+**UI plan:**
+- Modal dialog (not a full page) - users add expenses inline from the dashboard
+- Fields: amount (large, prominent), category (pill selector), date (defaults to today), note (optional)
+- Primary action "Add expense" anchors bottom-right; cancel is a subtle text button
+- Amount field gets a currency symbol prefix and tabular-nums
+
+**Template:** `templates/partials/add_expense_modal.html` - extends nothing, included via `{% include %}`. Uses a `.modal` overlay pattern already in `base.css` if present.
+
+**CSS:** additions to `static/css/components.css` for the new pill selector; reuses existing `.input`, `.btn-primary`, `.modal` classes.
+
+**JS:** small module-free script to open/close the modal and reset the form on close.
+
+That's the shape - concrete, consistent with the stack, visually restrained, and immediately usable.

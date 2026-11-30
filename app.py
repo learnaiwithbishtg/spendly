@@ -1,6 +1,5 @@
 import os
 import sqlite3
-from datetime import datetime
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -9,7 +8,6 @@ from database.db import (
     create_user,
     get_db,
     get_user_by_email,
-    get_user_by_id,
     init_db,
     seed_db,
 )
@@ -118,24 +116,49 @@ def logout():
 
 @app.route("/profile")
 def profile():
-    user_id = session.get("user_id")
-    if user_id is None:
+    if session.get("user_id") is None:
         return redirect(url_for("login"))
 
-    user = get_user_by_id(user_id)
-    if user is None:
-        # Stale session: the account no longer exists.
-        session.clear()
-        return redirect(url_for("login"))
+    # Hardcoded sample data for the profile UI. Step 5 replaces these with DB queries.
+    user = {
+        "name": "Demo User",
+        "email": "demo@spendly.com",
+        "member_since": "1 January 2026",
+        "initials": "DU",
+    }
 
-    try:
-        member_since = datetime.strptime(
-            user["created_at"], "%Y-%m-%d %H:%M:%S"
-        ).strftime("%d %B %Y")
-    except (TypeError, ValueError):
-        member_since = user["created_at"] or ""
+    stats = {
+        "total_spent": 403.09,
+        "transaction_count": 7,
+        "top_category": "Transport",
+    }
 
-    return render_template("profile.html", user=user, member_since=member_since)
+    transactions = [
+        {"date": "22 Nov 2026", "description": "Weekly groceries", "category": "Food", "amount": 38.40},
+        {"date": "18 Nov 2026", "description": "Monthly bus pass", "category": "Transport", "amount": 120.00},
+        {"date": "14 Nov 2026", "description": "Winter jacket", "category": "Shopping", "amount": 64.20},
+        {"date": "11 Nov 2026", "description": "Streaming subscription", "category": "Entertainment", "amount": 15.99},
+        {"date": "08 Nov 2026", "description": "Pharmacy", "category": "Health", "amount": 30.00},
+        {"date": "05 Nov 2026", "description": "Electricity bill", "category": "Bills", "amount": 89.00},
+        {"date": "01 Nov 2026", "description": "Lunch with colleagues", "category": "Food", "amount": 45.50},
+    ]
+
+    categories = [
+        {"name": "Transport", "total": 120.00, "percent": 30},
+        {"name": "Bills", "total": 89.00, "percent": 22},
+        {"name": "Food", "total": 83.90, "percent": 21},
+        {"name": "Shopping", "total": 64.20, "percent": 16},
+        {"name": "Health", "total": 30.00, "percent": 7},
+        {"name": "Entertainment", "total": 15.99, "percent": 4},
+    ]
+
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+    )
 
 
 @app.route("/expenses/add")
