@@ -87,6 +87,21 @@ def get_user_by_email(email):
         conn.close()
 
 
+def get_user_by_id(user_id):
+    """Return the public user fields for user_id, or None if no account exists.
+
+    password_hash is intentionally not selected.
+    """
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, name, email, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
 def seed_db():
     """Insert a demo user and 8 sample expenses. Returns early if users already exist."""
     conn = get_db()
